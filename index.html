@@ -53,6 +53,8 @@ button{font:inherit;cursor:pointer}
 .empty{font-size:13.5px;color:#5b6b5b;padding:14px 4px}
 .err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:10px;display:none}
 .foot{font-size:11.5px;color:#5b6b5b;text-align:center;margin-top:18px}
+input,button,select,textarea{max-width:100%}
+.card input{min-width:0}
 </style>
 </head>
 <body>
@@ -104,18 +106,18 @@ button{font:inherit;cursor:pointer}
   <div id="viewCol">
     <div class="card" style="margin-bottom:10px">
       <label for="myPhone">O meu telemóvel (para as trocas no WhatsApp)</label>
-      <div style="display:flex;gap:8px">
-        <input type="tel" id="myPhone" maxlength="20" placeholder="9XX XXX XXX" autocomplete="tel" style="flex:1">
-        <button class="btn sec" id="btnPhone" style="width:auto;padding:10px 14px">Guardar</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="tel" id="myPhone" maxlength="20" placeholder="9XX XXX XXX" autocomplete="tel" style="flex:1 1 170px;min-width:0">
+        <button class="btn sec" id="btnPhone" style="width:auto;padding:10px 14px;flex:0 0 auto">Guardar</button>
       </div>
       <p class="sub" id="phoneHint">Sem número, as outras famílias não te conseguem contactar diretamente a partir da app.</p>
     </div>
     <div class="card" style="margin-bottom:10px">
       <label id="pinCardLabel">O meu PIN</label>
-      <div style="display:flex;gap:8px">
-        <input type="password" id="chPin" maxlength="4" inputmode="numeric" placeholder="Novo PIN (4 dígitos)" style="flex:1">
-        <input type="password" id="chPin2" maxlength="4" inputmode="numeric" placeholder="Repetir" style="flex:1">
-        <button class="btn sec" id="btnPinChange" style="width:auto;padding:10px 14px">Guardar</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="password" id="chPin" maxlength="4" inputmode="numeric" placeholder="Novo PIN (4 dígitos)" style="flex:1 1 120px;min-width:0">
+        <input type="password" id="chPin2" maxlength="4" inputmode="numeric" placeholder="Repetir" style="flex:1 1 120px;min-width:0">
+        <button class="btn sec" id="btnPinChange" style="flex:1 1 100%;padding:10px 14px">Guardar PIN</button>
       </div>
       <p class="sub" id="pinHint">O PIN protege a tua coleção em telemóveis que não são o teu. Se te esqueceres dele, o administrador consegue repô-lo.</p>
     </div>
