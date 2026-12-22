@@ -66,6 +66,9 @@ button{font:inherit;cursor:pointer}
     <div class="famlist" id="famList"><p class="empty">A carregar famílias…</p></div>
     <label for="newName">Ou regista a tua família (ex.: Família Gabriel Maia)</label>
     <input type="text" id="newName" maxlength="60" placeholder="Nome da família">
+    <label for="newPhone">Telemóvel (opcional, mas ajuda muito nas trocas)</label>
+    <input type="tel" id="newPhone" maxlength="20" placeholder="9XX XXX XXX" autocomplete="tel">
+    <p class="sub">Com o número, as outras famílias falam contigo no WhatsApp com um toque a partir das trocas. Fica visível para as famílias registadas na app.</p>
     <button class="btn" id="btnCreate">Registar e entrar</button>
   </div>
 </div>
@@ -77,6 +80,14 @@ button{font:inherit;cursor:pointer}
     <button id="tabTr">Trocas possíveis</button>
   </div>
   <div id="viewCol">
+    <div class="card" style="margin-bottom:10px">
+      <label for="myPhone">O meu telemóvel (para as trocas no WhatsApp)</label>
+      <div style="display:flex;gap:8px">
+        <input type="tel" id="myPhone" maxlength="20" placeholder="9XX XXX XXX" autocomplete="tel" style="flex:1">
+        <button class="btn sec" id="btnPhone" style="width:auto;padding:10px 14px">Guardar</button>
+      </div>
+      <p class="sub" id="phoneHint">Sem número, as outras famílias não te conseguem contactar diretamente a partir da app.</p>
+    </div>
     <div class="progress"><div id="bar"></div></div>
     <div class="stats" id="stats"></div>
     <div class="hint">Toca num cromo para marcar: 1 toque = tenho · outro toque = repetido (×2, ×3…) · continua a tocar para voltar a zero. Fica guardado automaticamente.</div>
@@ -100,7 +111,7 @@ button{font:inherit;cursor:pointer}
     </div>
   </div>
 </div>
-<p class="foot">App gratuita feita para as famílias do SC Fermentelos · Os dados servem apenas para organizar as trocas de cromos. · <a href="#" id="lnkAdmin">Administração</a></p>
+<p class="foot">App gratuita feita para as famílias do SC Fermentelos · Os dados servem apenas para organizar as trocas de cromos.<br>Dúvidas ou problemas com a app? <a href="https://wa.me/351937010191?text=Ol%C3%A1!%20Tenho%20uma%20quest%C3%A3o%20sobre%20a%20app%20da%20caderneta%20do%20SCF%20%F0%9F%A6%81" target="_blank" rel="noopener">Fala com o administrador no WhatsApp</a> · <a href="#" id="lnkAdmin">Administração</a></p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -112,7 +123,7 @@ var families = []; var cols = {}; var lastAct = {}; var myId = localStorage.getI
 var curSec = "Todas";
 function showErr(m){ var e=document.getElementById('err'); e.textContent=m; e.style.display=m?"block":"none"; }
 async function loadAll(){
-  var f = await sb.from('families').select('id,name').order('name');
+  var f = await sb.from('families').select('id,name,phone').order('name');
   if(f.error){ showErr("Não consegui ligar à base de dados. Verifica a internet e recarrega a página."); return; }
   families = f.data;
   var c = await sb.from('collections').select('family_id,sticker,copies,updated_at');
@@ -131,8 +142,11 @@ function renderStart(){
 document.getElementById('btnCreate').addEventListener('click', async function(){
   var name=document.getElementById('newName').value.trim();
   if(name.length<3){ showErr("Escreve o nome da família (mínimo 3 letras)."); return; }
+  var rawPhone=document.getElementById('newPhone').value.trim();
+  var phone=normPhone(rawPhone);
+  if(rawPhone && !phone){ showErr("Esse telemóvel não parece válido. Corrige ou deixa o campo vazio."); return; }
   showErr("");
-  var r = await sb.from('families').insert({name:name}).select('id,name').single();
+  var r = await sb.from('families').insert({name:name, phone:phone||null}).select('id,name,phone').single();
   if(r.error){ showErr("Não consegui registar. Tenta outra vez."); return; }
   families.push(r.data); myId=r.data.id; localStorage.setItem("caderneta_family_id",myId);
   if(!cols[myId]) cols[myId]={};
@@ -143,9 +157,20 @@ function enterApp(){
   document.getElementById('viewApp').style.display="";
   var me=families.find(function(x){return x.id===myId;});
   document.getElementById('whoName').textContent=me?me.name:"";
+  document.getElementById('myPhone').value=me&&me.phone?me.phone.replace(/^351/,""):"";
+  document.getElementById('phoneHint').textContent=(me&&me.phone)?"Número guardado: as outras famílias conseguem contactar-te diretamente nas trocas.":"Sem número, as outras famílias não te conseguem contactar diretamente a partir da app.";
   if(!cols[myId]) cols[myId]={};
   render();
 }
+document.getElementById('btnPhone').addEventListener('click', async function(){
+  var raw=document.getElementById('myPhone').value.trim();
+  var phone=normPhone(raw);
+  if(raw && !phone){ showErr("Esse telemóvel não parece válido. Corrige ou deixa o campo vazio para remover."); return; }
+  var r=await sb.from('families').update({phone:phone||null}).eq('id', myId);
+  if(r.error){ showErr("Não consegui guardar o número. Tenta outra vez."); return; }
+  var me=families.find(function(x){return x.id===myId;}); if(me) me.phone=phone||null;
+  showErr(""); enterApp(); renderTrades();
+});
 document.getElementById('lnkSwitch').addEventListener('click', function(ev){
   ev.preventDefault(); localStorage.removeItem("caderneta_family_id"); myId=null;
   document.getElementById('viewApp').style.display="none"; document.getElementById('viewStart').style.display="";
@@ -161,6 +186,7 @@ function persist(n){
   },350);
 }
 function counts(col){ var own=0,dup=0; for(var n=1;n<=342;n++){ var c=col[n]||0; if(c>=1)own++; if(c>=2)dup+=(c-1); } return {own:own,dup:dup,miss:342-own}; }
+function normPhone(v){ var d=(v||"").replace(/\D/g,""); if(d.indexOf("00351")===0) d=d.slice(2); if(d.length===9) d="351"+d; return (d.length>=11 && d.length<=15) ? d : ""; }
 function render(){
   var col=cols[myId]||{}; var ct=counts(col);
   document.getElementById('bar').style.width=Math.round(ct.own/342*100)+"%";
@@ -204,10 +230,14 @@ function renderTrades(){
     var recebo=[]; for(var n2=1;n2<=342;n2++){ if((other[n2]||0)>=2 && !(mine[n2]>=1)) recebo.push(n2); }
     if(!dou.length && !recebo.length) return;
     var fmt=function(arr){ return arr.map(function(n){ return n+" ("+NAMES[n]+")"; }).join(", "); };
+    var waMsg=encodeURIComponent("Olá! Pela app da caderneta do SCF, temos troca possível 🏷️ Dou: "+(dou.join(", ")||"—")+" · Recebo: "+(recebo.join(", ")||"—")+". Combinamos no próximo treino? 🦁💚");
     html+='<div class="match"><h3>🔁 Com '+f.name+"</h3>"
       +(dou.length?'<p><span class="lbl">Dou:</span> '+fmt(dou)+"</p>":"")
       +(recebo.length?'<p><span class="lbl">Recebo:</span> '+fmt(recebo)+"</p>":"")
-      +'<a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent("Olá! Pela app da caderneta do SCF, temos troca possível 🏷️ Dou: "+(dou.join(", ")||"—")+" · Recebo: "+(recebo.join(", ")||"—")+". Combinamos no próximo treino? 🦁💚")+'">Avisar no WhatsApp</a></div>';
+      +(f.phone
+        ? '<a class="wa" target="_blank" rel="noopener" href="https://wa.me/'+f.phone+'?text='+waMsg+'">Avisar no WhatsApp (direto)</a>'
+        : '<a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text='+waMsg+'">Avisar no WhatsApp</a><p class="sub">Esta família ainda não deixou o número na app — vais ter de escolher o contacto no WhatsApp.</p>')
+      +"</div>";
   });
   host.innerHTML=html||'<div class="empty">Ainda não há trocas possíveis. Marca os teus repetidos e, quando outras famílias marcarem os delas, as trocas aparecem aqui automaticamente.</div>';
 }
@@ -240,7 +270,7 @@ function renderAdmin(){
     var col=cols[f.id]||{}; var ct=counts(col);
     var la=lastAct[f.id]? new Date(lastAct[f.id]).toLocaleString('pt-PT') : "sem cromos marcados";
     var row=document.createElement('div'); row.className="match";
-    row.innerHTML="<h3>"+f.name+"</h3><p>"+ct.own+" cromos · "+ct.dup+" repetidos · última atividade: "+la+"</p>";
+    row.innerHTML="<h3>"+f.name+"</h3><p>"+ct.own+" cromos · "+ct.dup+" repetidos · última atividade: "+la+(f.phone?"<br>Telemóvel: +"+f.phone:"<br>Sem telemóvel registado")+"</p>";
     var b=document.createElement('button'); b.className="btn sec"; b.textContent="Apagar família";
     b.addEventListener('click', async function(){
       if(!confirm("Apagar a família «"+f.name+"» e toda a sua coleção? Esta ação não se pode anular.")) return;
