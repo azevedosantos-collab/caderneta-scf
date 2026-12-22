@@ -62,6 +62,7 @@ button{font:inherit;cursor:pointer}
 
 <div id="viewStart">
   <div class="card">
+    <p style="margin:0 0 10px">Primeira vez por aqui? <a href="#" id="lnkHelp1"><strong>❓ Como funciona — vê as instruções</strong></a></p>
     <label>Já tens família registada? Escolhe-a:</label>
     <div class="famlist" id="famList"><p class="empty">A carregar famílias…</p></div>
     <label for="newName">Ou regista a tua família (ex.: Família Gabriel Maia)</label>
@@ -111,7 +112,19 @@ button{font:inherit;cursor:pointer}
     </div>
   </div>
 </div>
-<p class="foot">App gratuita feita para as famílias do SC Fermentelos · Os dados servem apenas para organizar as trocas de cromos.<br>Dúvidas ou problemas com a app? <a href="https://wa.me/351937010191?text=Ol%C3%A1!%20Tenho%20uma%20quest%C3%A3o%20sobre%20a%20app%20da%20caderneta%20do%20SCF%20%F0%9F%A6%81" target="_blank" rel="noopener">Fala com o administrador no WhatsApp</a> · <a href="#" id="lnkAdmin">Administração</a></p>
+<div id="viewHelp" style="display:none">
+  <div class="card">
+    <h3 style="margin:0 0 10px">❓ Como funciona a app da caderneta</h3>
+    <p><strong>1. Entrar</strong><br>Na primeira vez, regista a tua família com um nome (ex.: Família Gabriel Maia). Nas vezes seguintes, basta escolheres o nome da tua família na lista — não há senhas. A app lembra-se de ti neste telemóvel; se mudares de telemóvel, escolhe outra vez o teu nome.</p>
+    <p><strong>2. Marcar os cromos</strong><br>Toca num cromo para marcar:<br>· 1 toque = <strong>tenho</strong> (fica verde)<br>· outro toque = <strong>repetido</strong> (×2, ×3… até ×4)<br>· continua a tocar para voltar a zero<br>Tudo fica <strong>guardado automaticamente</strong> — não há botão de guardar. Os que não marcares contam como “em falta”.</p>
+    <p><strong>3. O telemóvel (opcional)</strong><br>Se deixares o teu número em “A minha caderneta”, as outras famílias conseguem falar contigo no WhatsApp com um toque a partir das trocas. É opcional: podes deixar vazio, e podes apagar o número quando quiseres. Fica visível para as famílias registadas na app.</p>
+    <p><strong>4. As trocas</strong><br>Na aba <strong>“Trocas possíveis”</strong>, a app cruza os teus repetidos com os cromos que faltam às outras famílias (e ao contrário) e mostra o que dás e o que recebes com cada uma. O botão <strong>WhatsApp</strong> abre a conversa já com a mensagem da troca escrita — é só enviar. A entrega combina-se em pessoa, nos treinos ou nos jogos.</p>
+    <p><strong>5. Instalar no telemóvel (opcional)</strong><br><strong>Android:</strong> menu do navegador (⋮) → “Instalar app” ou “Adicionar ao ecrã principal”.<br><strong>iPhone:</strong> botão Partilhar → “Adicionar ao ecrã principal”.<br>Fica com ícone próprio, como uma app normal. Precisa de internet para sincronizar.</p>
+    <p><strong>6. Dúvidas ou problemas</strong><br>Fala com o administrador: <a href="https://wa.me/351937010191?text=Ol%C3%A1!%20Tenho%20uma%20quest%C3%A3o%20sobre%20a%20app%20da%20caderneta%20do%20SCF%20%F0%9F%A6%81" target="_blank" rel="noopener">WhatsApp 937 010 191</a>.</p>
+    <button class="btn" id="btnHelpBack">← Voltar à app</button>
+  </div>
+</div>
+<p class="foot">App gratuita feita para as famílias do SC Fermentelos · Os dados servem apenas para organizar as trocas de cromos.<br><a href="#" id="lnkHelp2">❓ Instruções — como funciona</a><br>Dúvidas ou problemas com a app? <a href="https://wa.me/351937010191?text=Ol%C3%A1!%20Tenho%20uma%20quest%C3%A3o%20sobre%20a%20app%20da%20caderneta%20do%20SCF%20%F0%9F%A6%81" target="_blank" rel="noopener">Fala com o administrador no WhatsApp</a> · <a href="#" id="lnkAdmin">Administração</a></p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -243,6 +256,19 @@ function renderTrades(){
 }
 document.getElementById('tabCol').addEventListener('click',function(){ this.className="on"; document.getElementById('tabTr').className=""; document.getElementById('viewCol').style.display=""; document.getElementById('viewTr').style.display="none"; });
 document.getElementById('tabTr').addEventListener('click',function(){ this.className="on"; document.getElementById('tabCol').className=""; document.getElementById('viewCol').style.display="none"; document.getElementById('viewTr').style.display=""; renderTrades(); });
+function showHelp(){
+  document.getElementById('viewStart').style.display="none";
+  document.getElementById('viewApp').style.display="none";
+  document.getElementById('viewAdmin').style.display="none";
+  document.getElementById('viewHelp').style.display="";
+}
+function hideHelp(){
+  document.getElementById('viewHelp').style.display="none";
+  if(myId && families.some(function(x){return x.id===myId;})){ enterApp(); } else { document.getElementById('viewStart').style.display=""; renderStart(); }
+}
+document.getElementById('lnkHelp1').addEventListener('click', function(ev){ ev.preventDefault(); showHelp(); });
+document.getElementById('lnkHelp2').addEventListener('click', function(ev){ ev.preventDefault(); showHelp(); });
+document.getElementById('btnHelpBack').addEventListener('click', function(){ hideHelp(); });
 var ADMIN_CODE = "jubinhas2026";
 function showAdmin(){
   document.getElementById('viewStart').style.display="none";
