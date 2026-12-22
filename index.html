@@ -70,7 +70,28 @@ button{font:inherit;cursor:pointer}
     <label for="newPhone">Telemóvel (opcional, mas ajuda muito nas trocas)</label>
     <input type="tel" id="newPhone" maxlength="20" placeholder="9XX XXX XXX" autocomplete="tel">
     <p class="sub">Com o número, as outras famílias falam contigo no WhatsApp com um toque a partir das trocas. Fica visível para as famílias registadas na app.</p>
+    <label for="newPin">PIN de 4 dígitos (opcional, podes definir depois)</label>
+    <input type="password" id="newPin" maxlength="4" inputmode="numeric" placeholder="••••">
+    <label for="newPin2">Repete o PIN</label>
+    <input type="password" id="newPin2" maxlength="4" inputmode="numeric" placeholder="••••">
+    <p class="sub">Com PIN, só quem o souber consegue entrar na tua família noutro telemóvel e mexer na tua coleção. Neste telemóvel, a app lembra-se de ti.</p>
     <button class="btn" id="btnCreate">Registar e entrar</button>
+  </div>
+</div>
+
+<div id="viewPin" style="display:none">
+  <div class="card">
+    <h3 style="margin:0 0 6px" id="pinTitle">PIN da família</h3>
+    <p class="sub" id="pinMsg"></p>
+    <label for="pinInput" id="pinLabel">PIN (4 dígitos)</label>
+    <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="••••">
+    <div id="pinConfirmWrap" style="display:none">
+      <label for="pinInput2">Repete o PIN</label>
+      <input type="password" id="pinInput2" maxlength="4" inputmode="numeric" placeholder="••••">
+    </div>
+    <button class="btn" id="btnPinGo">Entrar</button>
+    <p style="margin:10px 0 0"><a href="#" id="pinSkip" style="display:none">Entrar sem definir PIN (fica para depois)</a></p>
+    <p style="margin:6px 0 0"><a href="#" id="pinCancel">← Cancelar</a></p>
   </div>
 </div>
 
@@ -88,6 +109,15 @@ button{font:inherit;cursor:pointer}
         <button class="btn sec" id="btnPhone" style="width:auto;padding:10px 14px">Guardar</button>
       </div>
       <p class="sub" id="phoneHint">Sem número, as outras famílias não te conseguem contactar diretamente a partir da app.</p>
+    </div>
+    <div class="card" style="margin-bottom:10px">
+      <label id="pinCardLabel">O meu PIN</label>
+      <div style="display:flex;gap:8px">
+        <input type="password" id="chPin" maxlength="4" inputmode="numeric" placeholder="Novo PIN (4 dígitos)" style="flex:1">
+        <input type="password" id="chPin2" maxlength="4" inputmode="numeric" placeholder="Repetir" style="flex:1">
+        <button class="btn sec" id="btnPinChange" style="width:auto;padding:10px 14px">Guardar</button>
+      </div>
+      <p class="sub" id="pinHint">O PIN protege a tua coleção em telemóveis que não são o teu. Se te esqueceres dele, o administrador consegue repô-lo.</p>
     </div>
     <div class="progress"><div id="bar"></div></div>
     <div class="stats" id="stats"></div>
@@ -115,7 +145,7 @@ button{font:inherit;cursor:pointer}
 <div id="viewHelp" style="display:none">
   <div class="card">
     <h3 style="margin:0 0 10px">❓ Como funciona a app da caderneta</h3>
-    <p><strong>1. Entrar</strong><br>Na primeira vez, regista a tua família com um nome (ex.: Família Gabriel Maia). Nas vezes seguintes, basta escolheres o nome da tua família na lista — não há senhas. A app lembra-se de ti neste telemóvel; se mudares de telemóvel, escolhe outra vez o teu nome.</p>
+    <p><strong>1. Entrar</strong><br>Na primeira vez, regista a tua família com um nome (ex.: Família Gabriel Maia). Nas vezes seguintes, basta escolheres o nome da tua família na lista. A app lembra-se de ti neste telemóvel. Se definires um <strong>PIN de 4 dígitos</strong>, ele é pedido quando alguém escolhe a tua família noutro telemóvel — assim mais ninguém mexe na tua coleção. Esqueceste-te do PIN? O administrador consegue repô-lo (contacto no passo 6).</p>
     <p><strong>2. Marcar os cromos</strong><br>Toca num cromo para marcar:<br>· 1 toque = <strong>tenho</strong> (fica verde)<br>· outro toque = <strong>repetido</strong> (×2, ×3… até ×4)<br>· continua a tocar para voltar a zero<br>Tudo fica <strong>guardado automaticamente</strong> — não há botão de guardar. Os que não marcares contam como “em falta”.</p>
     <p><strong>3. O telemóvel (opcional)</strong><br>Se deixares o teu número em “A minha caderneta”, as outras famílias conseguem falar contigo no WhatsApp com um toque a partir das trocas. É opcional: podes deixar vazio, e podes apagar o número quando quiseres. Fica visível para as famílias registadas na app.</p>
     <p><strong>4. As trocas</strong><br>Na aba <strong>“Trocas possíveis”</strong>, a app cruza os teus repetidos com os cromos que faltam às outras famílias (e ao contrário) e mostra o que dás e o que recebes com cada uma. O botão <strong>WhatsApp</strong> abre a conversa já com a mensagem da troca escrita — é só enviar. A entrega combina-se em pessoa, nos treinos ou nos jogos.</p>
@@ -136,7 +166,7 @@ var families = []; var cols = {}; var lastAct = {}; var myId = localStorage.getI
 var curSec = "Todas";
 function showErr(m){ var e=document.getElementById('err'); e.textContent=m; e.style.display=m?"block":"none"; }
 async function loadAll(){
-  var f = await sb.from('families').select('id,name,phone').order('name');
+  var f = await sb.from('families').select('id,name,phone,pin').order('name');
   if(f.error){ showErr("Não consegui ligar à base de dados. Verifica a internet e recarrega a página."); return; }
   families = f.data;
   var c = await sb.from('collections').select('family_id,sticker,copies,updated_at');
@@ -147,8 +177,8 @@ function renderStart(){
   var host=document.getElementById('famList'); host.innerHTML="";
   if(!families.length){ host.innerHTML='<p class="empty">Ainda não há famílias registadas. Sê a primeira!</p>'; }
   families.forEach(function(f){
-    var b=document.createElement('button'); b.textContent=f.name;
-    b.addEventListener('click',function(){ myId=f.id; localStorage.setItem("caderneta_family_id",myId); enterApp(); });
+    var b=document.createElement('button'); b.textContent=f.name+(f.pin?" 🔒":"");
+    b.addEventListener('click',function(){ attemptEnter(f); });
     host.appendChild(b);
   });
 }
@@ -158,8 +188,15 @@ document.getElementById('btnCreate').addEventListener('click', async function(){
   var rawPhone=document.getElementById('newPhone').value.trim();
   var phone=normPhone(rawPhone);
   if(rawPhone && !phone){ showErr("Esse telemóvel não parece válido. Corrige ou deixa o campo vazio."); return; }
+  var p1=document.getElementById('newPin').value.trim(), p2=document.getElementById('newPin2').value.trim();
+  var pinHash=null;
+  if(p1 || p2){
+    if(!/^\d{4}$/.test(p1)){ showErr("O PIN tem de ter exatamente 4 dígitos."); return; }
+    if(p1!==p2){ showErr("Os dois PIN não coincidem."); return; }
+    pinHash=await hashPin(p1);
+  }
   showErr("");
-  var r = await sb.from('families').insert({name:name, phone:phone||null}).select('id,name,phone').single();
+  var r = await sb.from('families').insert({name:name, phone:phone||null, pin:pinHash}).select('id,name,phone,pin').single();
   if(r.error){ showErr("Não consegui registar. Tenta outra vez."); return; }
   families.push(r.data); myId=r.data.id; localStorage.setItem("caderneta_family_id",myId);
   if(!cols[myId]) cols[myId]={};
@@ -175,6 +212,18 @@ function enterApp(){
   if(!cols[myId]) cols[myId]={};
   render();
 }
+document.getElementById('btnPinChange').addEventListener('click', async function(){
+  var a=document.getElementById('chPin').value.trim(), b=document.getElementById('chPin2').value.trim();
+  if(!/^\d{4}$/.test(a)){ showErr("O PIN tem de ter exatamente 4 dígitos."); return; }
+  if(a!==b){ showErr("Os dois PIN não coincidem."); return; }
+  var h=await hashPin(a);
+  var r=await sb.from('families').update({pin:h}).eq('id', myId);
+  if(r.error){ showErr("Não consegui guardar o PIN. Tenta outra vez."); return; }
+  var me=families.find(function(x){return x.id===myId;}); if(me) me.pin=h;
+  document.getElementById('chPin').value=""; document.getElementById('chPin2').value="";
+  document.getElementById('pinHint').textContent="PIN guardado 🔒 A tua coleção está protegida noutros telemóveis.";
+  showErr("");
+});
 document.getElementById('btnPhone').addEventListener('click', async function(){
   var raw=document.getElementById('myPhone').value.trim();
   var phone=normPhone(raw);
@@ -200,6 +249,51 @@ function persist(n){
 }
 function counts(col){ var own=0,dup=0; for(var n=1;n<=342;n++){ var c=col[n]||0; if(c>=1)own++; if(c>=2)dup+=(c-1); } return {own:own,dup:dup,miss:342-own}; }
 function normPhone(v){ var d=(v||"").replace(/\D/g,""); if(d.indexOf("00351")===0) d=d.slice(2); if(d.length===9) d="351"+d; return (d.length>=11 && d.length<=15) ? d : ""; }
+async function hashPin(pin){ var buf=await crypto.subtle.digest("SHA-256", new TextEncoder().encode("scf-pin-"+pin)); return Array.from(new Uint8Array(buf)).map(function(x){return x.toString(16).padStart(2,"0");}).join(""); }
+var pendingFam=null;
+function attemptEnter(f){
+  if(localStorage.getItem("caderneta_family_id")===f.id){ myId=f.id; enterApp(); return; }
+  pendingFam=f;
+  document.getElementById('viewStart').style.display="none";
+  document.getElementById('viewPin').style.display="";
+  document.getElementById('pinInput').value=""; document.getElementById('pinInput2').value="";
+  if(f.pin){
+    document.getElementById('pinTitle').textContent="🔒 "+f.name;
+    document.getElementById('pinMsg').textContent="Esta família está protegida com PIN. Introduz o PIN para entrar.";
+    document.getElementById('pinLabel').textContent="PIN (4 dígitos)";
+    document.getElementById('pinConfirmWrap').style.display="none";
+    document.getElementById('pinSkip').style.display="none";
+    document.getElementById('btnPinGo').textContent="Entrar";
+  } else {
+    document.getElementById('pinTitle').textContent="🛡️ Protege a tua família";
+    document.getElementById('pinMsg').textContent="A família «"+f.name+"» ainda não tem PIN. Define um PIN de 4 dígitos para que mais ninguém mexa na vossa coleção noutro telemóvel.";
+    document.getElementById('pinLabel').textContent="Novo PIN (4 dígitos)";
+    document.getElementById('pinConfirmWrap').style.display="";
+    document.getElementById('pinSkip').style.display="";
+    document.getElementById('btnPinGo').textContent="Definir PIN e entrar";
+  }
+}
+document.getElementById('pinCancel').addEventListener('click', function(ev){ ev.preventDefault(); pendingFam=null; document.getElementById('viewPin').style.display="none"; document.getElementById('viewStart').style.display=""; renderStart(); });
+document.getElementById('pinSkip').addEventListener('click', function(ev){ ev.preventDefault(); if(!pendingFam) return; myId=pendingFam.id; localStorage.setItem("caderneta_family_id",myId); pendingFam=null; document.getElementById('viewPin').style.display="none"; enterApp(); });
+document.getElementById('btnPinGo').addEventListener('click', async function(){
+  if(!pendingFam) return;
+  var v=document.getElementById('pinInput').value.trim();
+  if(!/^\d{4}$/.test(v)){ showErr("O PIN tem de ter exatamente 4 dígitos."); return; }
+  if(pendingFam.pin){
+    var h=await hashPin(v);
+    if(h!==pendingFam.pin){ showErr("PIN errado. Tenta outra vez — ou pede ao administrador para repor o PIN."); return; }
+  } else {
+    var v2=document.getElementById('pinInput2').value.trim();
+    if(v!==v2){ showErr("Os dois PIN não coincidem."); return; }
+    var h2=await hashPin(v);
+    var r=await sb.from('families').update({pin:h2}).eq('id', pendingFam.id);
+    if(r.error){ showErr("Não consegui guardar o PIN. Tenta outra vez."); return; }
+    pendingFam.pin=h2;
+  }
+  showErr("");
+  myId=pendingFam.id; localStorage.setItem("caderneta_family_id",myId); pendingFam=null;
+  document.getElementById('viewPin').style.display="none"; enterApp();
+});
 function render(){
   var col=cols[myId]||{}; var ct=counts(col);
   document.getElementById('bar').style.width=Math.round(ct.own/342*100)+"%";
@@ -305,7 +399,18 @@ function renderAdmin(){
       if(myId===f.id){ localStorage.removeItem("caderneta_family_id"); myId=null; }
       await loadAll(); renderAdmin();
     });
-    row.appendChild(b); host.appendChild(row);
+    row.appendChild(b);
+    if(f.pin){
+      var bp=document.createElement('button'); bp.className="btn sec"; bp.textContent="Repôr PIN"; bp.style.marginLeft="8px";
+      bp.addEventListener('click', async function(){
+        if(!confirm("Repôr o PIN da família «"+f.name+"»? Ela fica sem PIN até definir um novo.")) return;
+        var r2=await sb.from('families').update({pin:null}).eq('id', f.id);
+        if(r2.error){ showErr("Não consegui repôr o PIN."); return; }
+        await loadAll(); renderAdmin();
+      });
+      row.appendChild(bp);
+    }
+    host.appendChild(row);
   });
 }
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
