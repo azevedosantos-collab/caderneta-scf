@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caderneta SCF 2026-27 — Trocas de Cromos</title>
+<meta name="theme-color" content="#166534">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f7f4;color:#1c2420}
+.wrap{max-width:560px;margin:0 auto;padding:14px 12px 40px}
+header.top{background:linear-gradient(135deg,#14532d,#16a34a);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+header.top h1{margin:0;font-size:19px}
+header.top p{margin:3px 0 0;font-size:12.5px;opacity:.9}
+.card{background:#fff;border:1px solid #dde5dc;border-radius:12px;padding:14px;margin-bottom:12px}
+label{font-size:13px;font-weight:600;display:block;margin-bottom:5px}
+input[type=text]{width:100%;padding:10px;border:1px solid #c9d4c9;border-radius:9px;font-size:15px;margin-bottom:9px}
+button{font:inherit;cursor:pointer}
+.btn{background:#166534;color:#fff;border:none;border-radius:9px;padding:10px 14px;font-size:14.5px;font-weight:700;width:100%}
+.btn.sec{background:#fff;color:#166534;border:1px solid #166534}
+.famlist{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.famlist button{text-align:left;background:#f0f7f0;border:1px solid #cfe0cf;border-radius:9px;padding:9px 12px;font-size:14.5px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;padding:9px;border-radius:9px;border:1px solid #c9d4c9;background:#fff;font-size:14px;font-weight:600}
+.tabs button.on{background:#166534;color:#fff;border-color:#166534}
+.progress{height:10px;background:#e4eae4;border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.progress div{height:100%;background:#16a34a;transition:width .2s}
+.stats{font-size:12.5px;color:#5b6b5b;margin-bottom:6px}
+.hint{font-size:12px;color:#5b6b5b;margin-bottom:10px}
+.who{font-size:13px;margin-bottom:8px}
+.who a{color:#166534;font-weight:600}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.chips button{padding:5px 10px;border-radius:14px;border:1px solid #c9d4c9;background:#fff;font-size:12px}
+.chips button.on{background:#166534;color:#fff;border-color:#166534}
+.sec{margin-bottom:14px}
+.sec h2{font-size:14px;margin:0 0 6px;color:#166534;text-transform:uppercase;letter-spacing:.4px}
+.sec .cnt{font-size:11.5px;color:#5b6b5b;font-weight:400;text-transform:none;letter-spacing:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.cell{position:relative;border:1px solid #d5ddd5;border-radius:9px;padding:6px 4px 5px;text-align:center;cursor:pointer;background:#fff;user-select:none;-webkit-user-select:none}
+.cell .num{font-size:15px;font-weight:700}
+.cell .nm{font-size:9.5px;line-height:1.15;color:#5b6b5b;display:block;min-height:22px;overflow:hidden}
+.cell.own{background:#dcfce7;border-color:#16a34a;color:#14532d}
+.cell.own .nm{color:#166534}
+.cell.dup{background:#bbf7d0;border-color:#15803d;color:#14532d}
+.badge{position:absolute;top:-6px;right:-4px;background:#ea580c;color:#fff;font-size:10.5px;font-weight:700;border-radius:9px;padding:1px 6px}
+.match{border:1px solid #dde5dc;border-radius:11px;padding:10px 12px;margin-bottom:9px;background:#fff}
+.match h3{margin:0 0 5px;font-size:14.5px}
+.match p{margin:2px 0;font-size:13px}
+.match .lbl{font-weight:700;color:#166534}
+.wa{display:inline-block;margin-top:7px;background:#25d366;color:#052e16;font-weight:700;font-size:13.5px;padding:8px 13px;border-radius:9px;text-decoration:none}
+.empty{font-size:13.5px;color:#5b6b5b;padding:14px 4px}
+.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:10px;display:none}
+.foot{font-size:11.5px;color:#5b6b5b;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><h1>🦁 Caderneta SCF 2026-27</h1><p>Controla a tua coleção e troca repetidos com as outras famílias · Sporting Clube de Fermentelos</p></header>
+<div class="err" id="err"></div>
+
+<div id="viewStart">
+  <div class="card">
+    <label>Já tens família registada? Escolhe-a:</label>
+    <div class="famlist" id="famList"><p class="empty">A carregar famílias…</p></div>
+    <label for="newName">Ou regista a tua família (ex.: Família Gabriel Maia)</label>
+    <input type="text" id="newName" maxlength="60" placeholder="Nome da família">
+    <button class="btn" id="btnCreate">Registar e entrar</button>
+  </div>
+</div>
+
+<div id="viewApp" style="display:none">
+  <div class="who">Família: <strong id="whoName"></strong> · <a href="#" id="lnkSwitch">mudar</a></div>
+  <div class="tabs">
+    <button id="tabCol" class="on">A minha caderneta</button>
+    <button id="tabTr">Trocas possíveis</button>
+  </div>
+  <div id="viewCol">
+    <div class="progress"><div id="bar"></div></div>
+    <div class="stats" id="stats"></div>
+    <div class="hint">Toca num cromo para marcar: 1 toque = tenho · outro toque = repetido (×2, ×3…) · continua a tocar para voltar a zero. Fica guardado automaticamente.</div>
+    <div class="chips" id="chips"></div>
+    <div id="sections"></div>
+  </div>
+  <div id="viewTr" style="display:none"></div>
+</div>
+<p class="foot">App gratuita feita para as famílias do SC Fermentelos · Os dados servem apenas para organizar as trocas de cromos.</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+var SECTIONS = [{"nome":"Emblema","cromos":[{"n":1,"nome":"Peça do emblema"},{"n":2,"nome":"Peça do emblema"},{"n":3,"nome":"Peça do emblema"},{"n":4,"nome":"Peça do emblema"}]},{"nome":"Staff","cromos":[{"n":5,"nome":"Kiko"},{"n":6,"nome":"Mendonça"},{"n":7,"nome":"Peter"},{"n":8,"nome":"Sérgio Nolasco"},{"n":9,"nome":"Zé Oliveira"},{"n":10,"nome":"Simão"},{"n":11,"nome":"Cátia"},{"n":12,"nome":"Vânia"},{"n":13,"nome":"Margarida Nolasco"},{"n":14,"nome":"Beatriz Nolasco"},{"n":15,"nome":"Américo Santos"},{"n":16,"nome":"Amorim Agostinho"},{"n":17,"nome":"André Fernandes"},{"n":18,"nome":"André Santos"},{"n":19,"nome":"Irene Oliveira"},{"n":20,"nome":"Jacinto Silva"},{"n":21,"nome":"João Paulo"},{"n":22,"nome":"João Pedro"},{"n":23,"nome":"Joel Cura"},{"n":24,"nome":"Marina Santos"},{"n":25,"nome":"Patrício Policarpo"},{"n":26,"nome":"Paulo Sérgio"},{"n":27,"nome":"Sara Oliveira"},{"n":28,"nome":"Sílvia Rosa"},{"n":29,"nome":"Varandas"},{"n":30,"nome":"Zé Carlos"}]},{"nome":"Escolinhas","cromos":[{"n":31,"nome":"Adrien"},{"n":32,"nome":"Bernardo Roque"},{"n":33,"nome":"Duarte Lemos"},{"n":34,"nome":"Filipe Roque"},{"n":35,"nome":"Francisco Vieira"},{"n":36,"nome":"João Ribeiro"},{"n":37,"nome":"Leonardo"},{"n":38,"nome":"Matheus"},{"n":39,"nome":"Simão Amaral"},{"n":40,"nome":"Vicente"},{"n":41,"nome":"William"},{"n":42,"nome":"Anália"}]},{"nome":"Petizes","cromos":[{"n":43,"nome":"Foto de equipa"},{"n":44,"nome":"Foto de equipa"},{"n":45,"nome":"Foto de equipa"},{"n":46,"nome":"Foto de equipa"},{"n":47,"nome":"Foto de equipa"},{"n":48,"nome":"Foto de equipa"},{"n":49,"nome":"Foto de equipa"},{"n":50,"nome":"Foto de equipa"},{"n":51,"nome":"Bernardo Moreira"},{"n":52,"nome":"Bernardo Santos"},{"n":53,"nome":"Diego Silva"},{"n":54,"nome":"Dinis Almeida"},{"n":55,"nome":"Francisco Almeida"},{"n":56,"nome":"Gabriel Maia"},{"n":57,"nome":"Lourenço Almeida"},{"n":58,"nome":"Lourenço Antunes"},{"n":59,"nome":"Telmo Cravid"},{"n":60,"nome":"Vasco Barata"},{"n":61,"nome":"Vicente Silva"},{"n":62,"nome":"António Barata"},{"n":63,"nome":"Duarte Lopes"},{"n":64,"nome":"Pedro Maia"}]},{"nome":"Traquinas B","cromos":[{"n":65,"nome":"Foto de equipa"},{"n":66,"nome":"Foto de equipa"},{"n":67,"nome":"Foto de equipa"},{"n":68,"nome":"Foto de equipa"},{"n":69,"nome":"Foto de equipa"},{"n":70,"nome":"Foto de equipa"},{"n":71,"nome":"Foto de equipa"},{"n":72,"nome":"Foto de equipa"},{"n":73,"nome":"Afonso Oliveira"},{"n":74,"nome":"Francisco Bartolomeu"},{"n":75,"nome":"Francisco Rodrigues"},{"n":76,"nome":"Giovanni"},{"n":77,"nome":"José Dias"},{"n":78,"nome":"Kevin Pinto"},{"n":79,"nome":"Salvador Rosa"},{"n":80,"nome":"Santiago Matias"},{"n":81,"nome":"Tiago Almeida"},{"n":82,"nome":"Tomás Sampaio"},{"n":83,"nome":"Tomé Pepino"},{"n":84,"nome":"Galinha"},{"n":85,"nome":"Rui Pinho"}]},{"nome":"Traquinas A","cromos":[{"n":86,"nome":"Foto de equipa"},{"n":87,"nome":"Foto de equipa"},{"n":88,"nome":"Foto de equipa"},{"n":89,"nome":"Foto de equipa"},{"n":90,"nome":"Foto de equipa"},{"n":91,"nome":"Foto de equipa"},{"n":92,"nome":"Foto de equipa"},{"n":93,"nome":"Foto de equipa"},{"n":94,"nome":"António"},{"n":95,"nome":"Duarte Pinto"},{"n":96,"nome":"Eddi Oliveira"},{"n":97,"nome":"Henrique"},{"n":98,"nome":"Ivan"},{"n":99,"nome":"James Marques"},{"n":100,"nome":"Martim Maia"},{"n":101,"nome":"Noah Fonte"},{"n":102,"nome":"Pedro"},{"n":103,"nome":"Rafael Gamelas"},{"n":104,"nome":"Rafael Trindade"},{"n":105,"nome":"Rodrigo Martins"},{"n":106,"nome":"Santiago Brás"},{"n":107,"nome":"Simão Cruz"},{"n":108,"nome":"Tomás Fernandes"},{"n":109,"nome":"Rafa Dias"},{"n":110,"nome":"Simão"},{"n":111,"nome":"Varandas"}]},{"nome":"Benjamins B","cromos":[{"n":112,"nome":"Foto de equipa"},{"n":113,"nome":"Foto de equipa"},{"n":114,"nome":"Foto de equipa"},{"n":115,"nome":"Foto de equipa"},{"n":116,"nome":"Foto de equipa"},{"n":117,"nome":"Foto de equipa"},{"n":118,"nome":"Foto de equipa"},{"n":119,"nome":"Foto de equipa"},{"n":120,"nome":"André Pepino"},{"n":121,"nome":"Balotelli"},{"n":122,"nome":"Bernardo Coelho"},{"n":123,"nome":"David Santos"},{"n":124,"nome":"Duarte Almeida"},{"n":125,"nome":"Gonçalo Santos"},{"n":126,"nome":"Jedley"},{"n":127,"nome":"Joaquim"},{"n":128,"nome":"Leonardo Rosa"},{"n":129,"nome":"Manel"},{"n":130,"nome":"Martim"},{"n":131,"nome":"Rodrigo"},{"n":132,"nome":"Salvador Martins"},{"n":133,"nome":"Samuel Souza"},{"n":134,"nome":"Santiago Figueiredo"},{"n":135,"nome":"Simão"},{"n":136,"nome":"Vicente Rosa"},{"n":137,"nome":"Cardoso"},{"n":138,"nome":"Hugo"},{"n":139,"nome":"Rola"}]},{"nome":"Benjamins A","cromos":[{"n":140,"nome":"Foto de equipa"},{"n":141,"nome":"Foto de equipa"},{"n":142,"nome":"Foto de equipa"},{"n":143,"nome":"Foto de equipa"},{"n":144,"nome":"Foto de equipa"},{"n":145,"nome":"Foto de equipa"},{"n":146,"nome":"Foto de equipa"},{"n":147,"nome":"Foto de equipa"},{"n":148,"nome":"António Cura"},{"n":149,"nome":"Bernardo Espinhal"},{"n":150,"nome":"Duarte Costa"},{"n":151,"nome":"Duarte Sousa"},{"n":152,"nome":"Gabriel Oliveira"},{"n":153,"nome":"Gabriel Santos"},{"n":154,"nome":"Gustavo Dias"},{"n":155,"nome":"Lucas Gudino"},{"n":156,"nome":"Ravi Silva"},{"n":157,"nome":"Salvador"},{"n":158,"nome":"Santiago Ramísio"},{"n":159,"nome":"Vicente Almeida"},{"n":160,"nome":"Tomás Abrantes"},{"n":161,"nome":"Tomás Nolasco"}]},{"nome":"Infantis B","cromos":[{"n":162,"nome":"Foto de equipa"},{"n":163,"nome":"Foto de equipa"},{"n":164,"nome":"Foto de equipa"},{"n":165,"nome":"Foto de equipa"},{"n":166,"nome":"Foto de equipa"},{"n":167,"nome":"Foto de equipa"},{"n":168,"nome":"Foto de equipa"},{"n":169,"nome":"Foto de equipa"},{"n":170,"nome":"Foto de equipa"},{"n":171,"nome":"Foto de equipa"},{"n":172,"nome":"Foto de equipa"},{"n":173,"nome":"Foto de equipa"},{"n":174,"nome":"Foto de equipa"},{"n":175,"nome":"Foto de equipa"},{"n":176,"nome":"Foto de equipa"},{"n":177,"nome":"Foto de equipa"},{"n":178,"nome":"Álvaro Ortega"},{"n":179,"nome":"António Filipe"},{"n":180,"nome":"Chloe Sampaio"},{"n":181,"nome":"Daniel Pinheiro"},{"n":182,"nome":"Diego Lopes"},{"n":183,"nome":"Diogo Louros"},{"n":184,"nome":"Duarte Oliveira"},{"n":185,"nome":"Francisco Oliveira"},{"n":186,"nome":"Leandro Neto"},{"n":187,"nome":"Lourenço Henriques"},{"n":188,"nome":"Luka Castro"},{"n":189,"nome":"Marcelo Ferreira"},{"n":190,"nome":"Mário Barrios"},{"n":191,"nome":"Martim Castro"},{"n":192,"nome":"Martim Martins"},{"n":193,"nome":"Matvii Matseiko"},{"n":194,"nome":"Patrick Gonçalves"},{"n":195,"nome":"Rodrigo Areias"},{"n":196,"nome":"Ruben Oliveira"},{"n":197,"nome":"Santiago Fernandes"},{"n":198,"nome":"Stefan Sampaio"},{"n":199,"nome":"Tiago Oliveira"},{"n":200,"nome":"Tiago Sá"},{"n":201,"nome":"Tomás Paiva"},{"n":202,"nome":"Caldas"},{"n":203,"nome":"Frade"},{"n":204,"nome":"Sá"},{"n":205,"nome":"Tomás Salvador"},{"n":206,"nome":"Valentim"},{"n":207,"nome":"Vela"}]},{"nome":"Iniciados","cromos":[{"n":208,"nome":"Foto de equipa"},{"n":209,"nome":"Foto de equipa"},{"n":210,"nome":"Foto de equipa"},{"n":211,"nome":"Foto de equipa"},{"n":212,"nome":"Foto de equipa"},{"n":213,"nome":"Foto de equipa"},{"n":214,"nome":"Foto de equipa"},{"n":215,"nome":"Foto de equipa"},{"n":216,"nome":"Álvaro Biileii"},{"n":217,"nome":"Arthur"},{"n":218,"nome":"Benjamin"},{"n":219,"nome":"Bernardo Santos"},{"n":220,"nome":"Chico Dias"},{"n":221,"nome":"Daniel Carvalho"},{"n":222,"nome":"Duarte Santos"},{"n":223,"nome":"Francisco Lovera"},{"n":224,"nome":"Gabi"},{"n":225,"nome":"Gabriel Dias"},{"n":226,"nome":"Guilherme Ferreira"},{"n":227,"nome":"Jayme Cravid"},{"n":228,"nome":"João Amaral"},{"n":229,"nome":"Junior"},{"n":230,"nome":"Lucas Grilo"},{"n":231,"nome":"Lucas Rocha"},{"n":232,"nome":"Martim Barros"},{"n":233,"nome":"Martim Santos"},{"n":234,"nome":"Moisés"},{"n":235,"nome":"Rodrigo Ferreira"},{"n":236,"nome":"Santiago"},{"n":237,"nome":"Santos"},{"n":238,"nome":"Thiago"},{"n":239,"nome":"Tomás Agostinho"},{"n":240,"nome":"Tomás da Ana"},{"n":241,"nome":"Zé Duarte"},{"n":242,"nome":"Hugo"},{"n":243,"nome":"Rola"}]},{"nome":"Juvenis","cromos":[{"n":244,"nome":"Foto de equipa"},{"n":245,"nome":"Foto de equipa"},{"n":246,"nome":"Foto de equipa"},{"n":247,"nome":"Foto de equipa"},{"n":248,"nome":"Foto de equipa"},{"n":249,"nome":"Foto de equipa"},{"n":250,"nome":"Foto de equipa"},{"n":251,"nome":"Foto de equipa"},{"n":252,"nome":"Afonso Capão"},{"n":253,"nome":"Artur"},{"n":254,"nome":"Bacalhau"},{"n":255,"nome":"Coto"},{"n":256,"nome":"Gabriel Foguel"},{"n":257,"nome":"Manel"},{"n":258,"nome":"Matias Silva"},{"n":259,"nome":"Nolasco"},{"n":260,"nome":"Pablito"},{"n":261,"nome":"Pedro Marques"},{"n":262,"nome":"Rafael Catrocho"},{"n":263,"nome":"Ricardo Freire"},{"n":264,"nome":"Rodrigo Bagorro"},{"n":265,"nome":"Rodrigo Pereira"},{"n":266,"nome":"Santi"},{"n":267,"nome":"Simão Dias"},{"n":268,"nome":"Trindade"},{"n":269,"nome":"Cauê"},{"n":270,"nome":"Paulo"},{"n":271,"nome":"Rafa"}]},{"nome":"Juniores","cromos":[{"n":272,"nome":"Foto de equipa"},{"n":273,"nome":"Foto de equipa"},{"n":274,"nome":"Foto de equipa"},{"n":275,"nome":"Foto de equipa"},{"n":276,"nome":"Foto de equipa"},{"n":277,"nome":"Foto de equipa"},{"n":278,"nome":"Foto de equipa"},{"n":279,"nome":"Foto de equipa"},{"n":280,"nome":"Afonso Costa"},{"n":281,"nome":"Bruninho"},{"n":282,"nome":"David Neto"},{"n":283,"nome":"Diogo"},{"n":284,"nome":"Filipe Cardoso"},{"n":285,"nome":"Jonas"},{"n":286,"nome":"Leo"},{"n":287,"nome":"Martim Silva"},{"n":288,"nome":"Mesquita"},{"n":289,"nome":"Nando"},{"n":290,"nome":"Nuno Pinho"},{"n":291,"nome":"Patronilho"},{"n":292,"nome":"Rafa Dias"},{"n":293,"nome":"Ribeiro"},{"n":294,"nome":"Ricardo Almeida"},{"n":295,"nome":"Samuel Botelho"},{"n":296,"nome":"Sérgio Resende"},{"n":297,"nome":"Simão Areosa"},{"n":298,"nome":"Simão Silva"},{"n":299,"nome":"Tomás Maio"},{"n":300,"nome":"Tomás Sá"},{"n":301,"nome":"Vinagre"},{"n":302,"nome":"JP"},{"n":303,"nome":"Luís Mota"},{"n":304,"nome":"Tomás Caldas"}]},{"nome":"Seniores","cromos":[{"n":305,"nome":"Foto de equipa"},{"n":306,"nome":"Foto de equipa"},{"n":307,"nome":"Foto de equipa"},{"n":308,"nome":"Foto de equipa"},{"n":309,"nome":"Foto de equipa"},{"n":310,"nome":"Foto de equipa"},{"n":311,"nome":"Foto de equipa"},{"n":312,"nome":"Foto de equipa"},{"n":313,"nome":"Afonso Souto"},{"n":314,"nome":"Dinis Vaz"},{"n":315,"nome":"Francisco Dias"},{"n":316,"nome":"Gonçalo Santos"},{"n":317,"nome":"Hugo Figueiredo"},{"n":318,"nome":"João Pinho"},{"n":319,"nome":"João Soares"},{"n":320,"nome":"João Figueiredo"},{"n":321,"nome":"Joni Manafá"},{"n":322,"nome":"Leandro Cruz"},{"n":323,"nome":"Leandro Vieira"},{"n":324,"nome":"Manel Garruço"},{"n":325,"nome":"Marcelo Dias"},{"n":326,"nome":"Marcelo Moreira"},{"n":327,"nome":"Maurício Júnior"},{"n":328,"nome":"Pedro Almeida"},{"n":329,"nome":"Rafael Aldeia"},{"n":330,"nome":"Rafael Duarte"},{"n":331,"nome":"Rúben Silvestre"},{"n":332,"nome":"Rui Oliveira"},{"n":333,"nome":"Tiago Baía"},{"n":334,"nome":"Tiago Mota"},{"n":335,"nome":"Tojó"},{"n":336,"nome":"Tomás Abrantes"},{"n":337,"nome":"Valentim Lopes"},{"n":338,"nome":"Cajó"},{"n":339,"nome":"Diogo Xará"},{"n":340,"nome":"Paulo Vaz"},{"n":341,"nome":"João F."},{"n":342,"nome":"Leta"}]}];
+var NAMES = {}; SECTIONS.forEach(function(s){ s.cromos.forEach(function(c){ NAMES[c.n]=c.nome; }); });
+var sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+var families = []; var cols = {}; var myId = localStorage.getItem("caderneta_family_id") || null;
+var curSec = "Todas";
+function showErr(m){ var e=document.getElementById('err'); e.textContent=m; e.style.display=m?"block":"none"; }
+async function loadAll(){
+  var f = await sb.from('families').select('id,name').order('name');
+  if(f.error){ showErr("Não consegui ligar à base de dados. Verifica a internet e recarrega a página."); return; }
+  families = f.data;
+  var c = await sb.from('collections').select('family_id,sticker,copies');
+  cols = {}; if(!c.error){ c.data.forEach(function(r){ if(!cols[r.family_id]) cols[r.family_id]={}; if(r.copies>0) cols[r.family_id][r.sticker]=r.copies; }); }
+  renderStart(); if(myId && families.some(function(x){return x.id===myId;})) enterApp();
+}
+function renderStart(){
+  var host=document.getElementById('famList'); host.innerHTML="";
+  if(!families.length){ host.innerHTML='<p class="empty">Ainda não há famílias registadas. Sê a primeira!</p>'; }
+  families.forEach(function(f){
+    var b=document.createElement('button'); b.textContent=f.name;
+    b.addEventListener('click',function(){ myId=f.id; localStorage.setItem("caderneta_family_id",myId); enterApp(); });
+    host.appendChild(b);
+  });
+}
+document.getElementById('btnCreate').addEventListener('click', async function(){
+  var name=document.getElementById('newName').value.trim();
+  if(name.length<3){ showErr("Escreve o nome da família (mínimo 3 letras)."); return; }
+  showErr("");
+  var r = await sb.from('families').insert({name:name}).select('id,name').single();
+  if(r.error){ showErr("Não consegui registar. Tenta outra vez."); return; }
+  families.push(r.data); myId=r.data.id; localStorage.setItem("caderneta_family_id",myId);
+  if(!cols[myId]) cols[myId]={};
+  enterApp();
+});
+function enterApp(){
+  document.getElementById('viewStart').style.display="none";
+  document.getElementById('viewApp').style.display="";
+  var me=families.find(function(x){return x.id===myId;});
+  document.getElementById('whoName').textContent=me?me.name:"";
+  if(!cols[myId]) cols[myId]={};
+  render();
+}
+document.getElementById('lnkSwitch').addEventListener('click', function(ev){
+  ev.preventDefault(); localStorage.removeItem("caderneta_family_id"); myId=null;
+  document.getElementById('viewApp').style.display="none"; document.getElementById('viewStart').style.display="";
+  renderStart();
+});
+var saveTimers={};
+function persist(n){
+  clearTimeout(saveTimers[n]);
+  saveTimers[n]=setTimeout(async function(){
+    var v=(cols[myId]&&cols[myId][n])||0;
+    if(v>0){ await sb.from('collections').upsert({family_id:myId, sticker:n, copies:v, updated_at:new Date().toISOString()}); }
+    else { await sb.from('collections').delete().eq('family_id',myId).eq('sticker',n); }
+  },350);
+}
+function counts(col){ var own=0,dup=0; for(var n=1;n<=342;n++){ var c=col[n]||0; if(c>=1)own++; if(c>=2)dup+=(c-1); } return {own:own,dup:dup,miss:342-own}; }
+function render(){
+  var col=cols[myId]||{}; var ct=counts(col);
+  document.getElementById('bar').style.width=Math.round(ct.own/342*100)+"%";
+  document.getElementById('stats').textContent="Tenho "+ct.own+" de 342 ("+Math.round(ct.own/342*100)+"%) · "+ct.dup+" repetidos para trocar · faltam "+ct.miss;
+  var chips=document.getElementById('chips'); chips.innerHTML="";
+  ["Todas"].concat(SECTIONS.map(function(s){return s.nome;})).forEach(function(nm){
+    var b=document.createElement('button'); b.textContent=nm; if(curSec===nm)b.className="on";
+    b.addEventListener('click',function(){ curSec=nm; render(); }); chips.appendChild(b);
+  });
+  var host=document.getElementById('sections'); host.innerHTML="";
+  SECTIONS.forEach(function(s){
+    if(curSec!=="Todas" && curSec!==s.nome) return;
+    var ownS=s.cromos.filter(function(c){return (col[c.n]||0)>=1;}).length;
+    var d=document.createElement('div'); d.className="sec";
+    var h=document.createElement('h2'); h.innerHTML=s.nome+' <span class="cnt">'+ownS+"/"+s.cromos.length+"</span>"; d.appendChild(h);
+    var g=document.createElement('div'); g.className="grid";
+    s.cromos.forEach(function(c){
+      var v=col[c.n]||0;
+      var cell=document.createElement('div'); cell.className="cell"+(v===1?" own":v>=2?" dup":"");
+      cell.innerHTML='<div class="num">'+c.n+'</div><span class="nm">'+c.nome+"</span>"+(v>=2?'<span class="badge">×'+v+"</span>":"");
+      cell.addEventListener('click',function(){
+        var nv=v+1; if(nv>4)nv=0;
+        if(!cols[myId]) cols[myId]={};
+        if(nv===0) delete cols[myId][c.n]; else cols[myId][c.n]=nv;
+        persist(c.n); render();
+      });
+      g.appendChild(cell);
+    });
+    d.appendChild(g); host.appendChild(d);
+  });
+  renderTrades();
+}
+function renderTrades(){
+  var host=document.getElementById('viewTr'); var mine=cols[myId]||{};
+  var myDup=[]; for(var n=1;n<=342;n++){ if((mine[n]||0)>=2) myDup.push(n); }
+  var html="";
+  families.forEach(function(f){
+    if(f.id===myId) return;
+    var other=cols[f.id]||{};
+    var dou=myDup.filter(function(n){ return !(other[n]>=1); });
+    var recebo=[]; for(var n2=1;n2<=342;n2++){ if((other[n2]||0)>=2 && !(mine[n2]>=1)) recebo.push(n2); }
+    if(!dou.length && !recebo.length) return;
+    var fmt=function(arr){ return arr.map(function(n){ return n+" ("+NAMES[n]+")"; }).join(", "); };
+    html+='<div class="match"><h3>🔁 Com '+f.name+"</h3>"
+      +(dou.length?'<p><span class="lbl">Dou:</span> '+fmt(dou)+"</p>":"")
+      +(recebo.length?'<p><span class="lbl">Recebo:</span> '+fmt(recebo)+"</p>":"")
+      +'<a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent("Olá! Pela app da caderneta do SCF, temos troca possível 🏷️ Dou: "+(dou.join(", ")||"—")+" · Recebo: "+(recebo.join(", ")||"—")+". Combinamos no próximo treino? 🦁💚")+'">Avisar no WhatsApp</a></div>';
+  });
+  host.innerHTML=html||'<div class="empty">Ainda não há trocas possíveis. Marca os teus repetidos e, quando outras famílias marcarem os delas, as trocas aparecem aqui automaticamente.</div>';
+}
+document.getElementById('tabCol').addEventListener('click',function(){ this.className="on"; document.getElementById('tabTr').className=""; document.getElementById('viewCol').style.display=""; document.getElementById('viewTr').style.display="none"; });
+document.getElementById('tabTr').addEventListener('click',function(){ this.className="on"; document.getElementById('tabCol').className=""; document.getElementById('viewCol').style.display="none"; document.getElementById('viewTr').style.display=""; renderTrades(); });
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+loadAll();
+</script>
+</body>
+</html>
