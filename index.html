@@ -216,8 +216,15 @@ async function loadAll(){
   var f = await sb.from('families').select('id,name,phone,pin').order('name');
   if(f.error){ showErr("Não consegui ligar à base de dados. Verifica a internet e recarrega a página."); return; }
   families = f.data;
-  var c = await sb.from('collections').select('family_id,sticker,copies,updated_at');
-  cols = {}; lastAct = {}; if(!c.error){ c.data.forEach(function(r){ if(!cols[r.family_id]) cols[r.family_id]={}; if(r.copies>0) cols[r.family_id][r.sticker]=r.copies; if(r.updated_at && (!lastAct[r.family_id] || r.updated_at>lastAct[r.family_id])) lastAct[r.family_id]=r.updated_at; }); }
+  var allRows=[]; var fromIdx=0; var PAGE=1000;
+  while(true){
+    var cp = await sb.from('collections').select('family_id,sticker,copies,updated_at').range(fromIdx, fromIdx+PAGE-1);
+    if(cp.error || !cp.data) break;
+    allRows = allRows.concat(cp.data);
+    if(cp.data.length < PAGE) break;
+    fromIdx += PAGE;
+  }
+  cols = {}; lastAct = {}; allRows.forEach(function(r){ if(!cols[r.family_id]) cols[r.family_id]={}; if(r.copies>0) cols[r.family_id][r.sticker]=r.copies; if(r.updated_at && (!lastAct[r.family_id] || r.updated_at>lastAct[r.family_id])) lastAct[r.family_id]=r.updated_at; });
   renderStart(); if(myId && families.some(function(x){return x.id===myId;})) enterApp();
 }
 function renderStart(){
