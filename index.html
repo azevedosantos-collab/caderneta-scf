@@ -56,6 +56,19 @@ button{font:inherit;cursor:pointer}
 input,button,select,textarea{max-width:100%}
 .card input{min-width:0}
 </style>
+
+<style>
+.bmodes{display:flex;gap:8px;margin-bottom:10px}
+.bmodes button{flex:1;padding:10px;border-radius:10px;border:1.5px solid #1d7a3a;background:#fff;color:#14532d;font-weight:700;cursor:pointer}
+.bmodes button.on{background:#1d7a3a;color:#fff}
+.bscore{display:flex;gap:8px;text-align:center;margin-bottom:10px}
+.bscore>div{flex:1;background:#f4fbf2;border:1px solid #cdeeda;border-radius:10px;padding:8px 4px}
+.bscore .nm{font-size:12px;color:#4b5563;font-weight:700}
+.bscore .big{font-size:22px;font-weight:800;color:#14532d}
+.bscore .sm{font-size:11px;color:#6b7280}
+.rankrow{display:flex;justify-content:space-between;padding:7px 10px;border-radius:8px;background:#f4fbf2;margin-bottom:6px}
+.rankrow.me{background:#ffe9a8;font-weight:800}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -102,6 +115,7 @@ input,button,select,textarea{max-width:100%}
   <div class="tabs">
     <button id="tabCol" class="on">A minha caderneta</button>
     <button id="tabTr">Trocas possíveis</button>
+    <button id="tabBafo">🎮 Bafo</button>
   </div>
   <div id="viewCol">
     <div class="card" style="margin-bottom:10px">
@@ -128,6 +142,30 @@ input,button,select,textarea{max-width:100%}
     <div id="sections"></div>
   </div>
   <div id="viewTr" style="display:none"></div>
+  <div id="viewBafo" style="display:none">
+    <div class="card">
+      <div class="bmodes">
+        <button id="bmCpu" class="on">🤖 Contra o computador</button>
+        <button id="bm2p">👥 2 jogadores</button>
+      </div>
+      <div class="bscore">
+        <div><div class="nm" id="bn1">A tua família</div><div class="big"><span id="bw1">0</span></div><div class="sm">cromos</div></div>
+        <div style="flex:0 0 76px"><div class="nm">Monte</div><div class="big" id="bpile">12</div><div class="sm">por virar</div></div>
+        <div><div class="nm" id="bn2">Computador</div><div class="big"><span id="bw2">0</span></div><div class="sm">cromos</div></div>
+      </div>
+      <canvas id="bcv" width="520" height="600" style="width:100%;height:auto;display:block;border-radius:14px;border:1px solid #14532d;touch-action:none"></canvas>
+      <p class="msg" id="bmsg" style="min-height:24px;text-align:center;font-weight:600"></p>
+      <button class="btn sec" id="bagain" style="display:none">🔁 Jogar outra vez</button>
+      <p class="hint">👆 <strong>Segura</strong> no tapete para carregar a força e <strong>larga</strong> para bater o BAFO. Cada cromo que virares contra o computador vale <strong>1 ponto</strong> e ganhar a partida dá <strong>+5</strong>. Contam até <strong>5 partidas por dia</strong> para a classificação. No fim do mês, o 1.º classificado recebe o <strong>Diploma de Campeão do Bafo</strong> 🏆</p>
+      <p class="sub" id="bpts"></p>
+    </div>
+    <div class="card" style="margin-top:10px">
+      <h3 style="margin:0 0 4px">🏆 Classificação do Bafo — <span id="rankMonth"></span></h3>
+      <div id="rankList"><p class="sub">A carregar…</p></div>
+      <h3 style="margin:14px 0 4px">📅 Classificação da época</h3>
+      <div id="rankSeason"><p class="sub">A carregar…</p></div>
+    </div>
+  </div>
 </div>
 <div id="viewAdmin" style="display:none">
   <div class="card" id="adminGate">
@@ -153,6 +191,7 @@ input,button,select,textarea{max-width:100%}
     <p><strong>4. As trocas</strong><br>Na aba <strong>“Trocas possíveis”</strong>, a app cruza os teus repetidos com os cromos que faltam às outras famílias (e ao contrário) e mostra o que dás e o que recebes com cada uma. O botão <strong>WhatsApp</strong> abre a conversa já com a mensagem da troca escrita — é só enviar. A entrega combina-se em pessoa, nos treinos ou nos jogos.</p>
     <p><strong>5. Instalar no telemóvel (opcional)</strong><br><strong>Android:</strong> menu do navegador (⋮) → “Instalar app” ou “Adicionar ao ecrã principal”.<br><strong>iPhone:</strong> botão Partilhar → “Adicionar ao ecrã principal”.<br>Fica com ícone próprio, como uma app normal. Precisa de internet para sincronizar.</p>
     <p><strong>6. Dúvidas ou problemas</strong><br>Fala com o administrador: <a href="https://wa.me/351937010191?text=Ol%C3%A1!%20Tenho%20uma%20quest%C3%A3o%20sobre%20a%20app%20da%20caderneta%20do%20SCF%20%F0%9F%A6%81" target="_blank" rel="noopener">WhatsApp 937 010 191</a>.</p>
+    <p><strong>7. O jogo do Bafo 🖐️</strong><br>Na aba <strong>“🎮 Bafo”</strong> jogas o bafo dos cromos contra o computador (ou a dois, no mesmo telemóvel): segura no tapete para carregar a força e larga para bater; ficas com os cromos que virares. Contra o computador, cada cromo virado vale 1 ponto e ganhar dá +5 — contam até 5 partidas por dia. A classificação do mês e da época está na mesma aba, e no fim do mês o 1.º classificado recebe o <strong>Diploma de Campeão do Bafo</strong> 🏆</p>
     <button class="btn" id="btnHelpBack">← Voltar à app</button>
   </div>
 </div>
@@ -350,8 +389,19 @@ function renderTrades(){
   });
   host.innerHTML=html||'<div class="empty">Ainda não há trocas possíveis. Marca os teus repetidos e, quando outras famílias marcarem os delas, as trocas aparecem aqui automaticamente.</div>';
 }
-document.getElementById('tabCol').addEventListener('click',function(){ this.className="on"; document.getElementById('tabTr').className=""; document.getElementById('viewCol').style.display=""; document.getElementById('viewTr').style.display="none"; });
-document.getElementById('tabTr').addEventListener('click',function(){ this.className="on"; document.getElementById('tabCol').className=""; document.getElementById('viewCol').style.display="none"; document.getElementById('viewTr').style.display=""; renderTrades(); });
+function setTab(which){
+  document.getElementById('tabCol').className = which==='col' ? 'on' : '';
+  document.getElementById('tabTr').className = which==='tr' ? 'on' : '';
+  document.getElementById('tabBafo').className = which==='bafo' ? 'on' : '';
+  document.getElementById('viewCol').style.display = which==='col' ? '' : 'none';
+  document.getElementById('viewTr').style.display = which==='tr' ? '' : 'none';
+  document.getElementById('viewBafo').style.display = which==='bafo' ? '' : 'none';
+  if(which==='tr') renderTrades();
+  if(which==='bafo' && window.__bafoShow) window.__bafoShow();
+}
+document.getElementById('tabCol').addEventListener('click',function(){ setTab('col'); });
+document.getElementById('tabTr').addEventListener('click',function(){ setTab('tr'); });
+document.getElementById('tabBafo').addEventListener('click',function(){ setTab('bafo'); });
 function showHelp(){
   document.getElementById('viewStart').style.display="none";
   document.getElementById('viewApp').style.display="none";
@@ -417,6 +467,288 @@ function renderAdmin(){
 }
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
 loadAll();
+</script>
+
+<script>
+/* ================= BAFO integrado + Liga de pontos ================= */
+(function(){
+  var CARDS=[[51,"Bernardo Moreira"],[52,"Bernardo Santos"],[53,"Diego Silva"],[54,"Dinis Almeida"],[55,"Francisco Almeida"],[56,"Gabriel Maia"],[57,"Lourenço Almeida"],[58,"Lourenço Antunes"],[59,"Telmo Cravid"],[60,"Vasco Barata"],[61,"Vicente Silva"],[62,"António Barata"],[63,"Duarte Lopes"],[64,"Pedro Maia"]];
+  var cv=document.getElementById('bcv'); if(!cv) return; var ctx=cv.getContext('2d');
+  var W=520,H=600, CX=260, CY=330, CW=88, CH=124;
+  var crest=new Image(); crest.src='emblema-scf.jpg'; crest.onload=function(){ draw(); };
+  var mode="cpu";
+  var cards=[], won=[0,0], turn=0, phase='aim', busy=false, over=false, started=false;
+  var aimX=CX, charge=-1, chargeDir=1, shake=0, parts=[], lastTs=0;
+  var slam={y:130, vy:0, state:'hover', t:0, s:0.72};
+  var AC=null;
+  function myFamily(){ for(var i=0;i<families.length;i++){ if(families[i].id===myId) return families[i]; } return null; }
+  function myShort(){ var f=myFamily(); if(!f) return "A tua família"; return f.name.replace(/^Fam[ií]lia\s+/i,""); }
+  function names(){ return mode==="cpu" ? [myShort(),"Computador"] : ["Jogador 1","Jogador 2"]; }
+  function monthKey(d){ d=d||new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+  function dayKey(d){ d=d||new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function monthLabel(){ var m=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"]; var d=new Date(); return m[d.getMonth()]+" de "+d.getFullYear(); }
+  function audio(){ try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){} }
+  function thump(p){ if(!AC) return; try{ var o=AC.createOscillator(), g=AC.createGain(); o.type='sine'; o.frequency.setValueAtTime(120, AC.currentTime); o.frequency.exponentialRampToValueAtTime(38, AC.currentTime+0.16); g.gain.setValueAtTime(0.5*p/100+0.1, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+0.22); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+0.24); }catch(e){} }
+  function flipSound(){ if(!AC) return; try{ var o=AC.createOscillator(), g=AC.createGain(); o.type='triangle'; o.frequency.setValueAtTime(660+Math.random()*220, AC.currentTime); g.gain.setValueAtTime(0.06, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+0.07); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+0.08); }catch(e){} }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+  function setMsg(t){ document.getElementById('bmsg').textContent=t; }
+  function newGame(){
+    started=true;
+    var pick=shuffle(CARDS.slice()).slice(0,12);
+    cards=pick.map(function(c,i){ return {n:c[0], nm:c[1], x:CX+(i%3-1)*3, y:CY-i*3.2, rot:(Math.random()*6-3)*Math.PI/180, ph:Math.PI, state:'stack', depth:i, vx:0, vy:0, ph0:0, vph:0, target:0, t:0, dur:0, lx:0, ly:0, lr:0, x0:0, y0:0, r0:0, peak:0, faceUp:false}; });
+    won=[0,0]; turn=0; phase='aim'; busy=false; over=false; charge=-1; parts=[];
+    slam={y:CY-200, vy:0, state:'hover', t:0, s:0.72};
+    document.getElementById('bagain').style.display="none";
+    setMsg(mode==='cpu' ? "Monte de 12 cromos no tapete. Segura e larga para bateres o BAFO! 🦁" : "Monte de 12 cromos no tapete. Jogador 1 começa: segura e larga para bater o BAFO! 🦁");
+    render(); draw();
+  }
+  function render(){
+    var nm=names();
+    document.getElementById('bn1').textContent=nm[0];
+    document.getElementById('bn2').textContent=nm[1];
+    document.getElementById('bw1').textContent=won[0];
+    document.getElementById('bw2').textContent=won[1];
+    document.getElementById('bpile').textContent=cards.filter(function(c){return c.state==='stack'||c.state==='fly'||c.state==='land';}).length;
+    document.getElementById('bmCpu').className=(mode==="cpu"?"on":"");
+    document.getElementById('bm2p').className=(mode==="2p"?"on":"");
+  }
+  function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+  function drawCard(c){
+    ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(c.rot);
+    var sq=Math.cos(c.ph);
+    var showFront = (c.state==='stack') ? false : (sq>=0);
+    if(c.state==='collect'||c.state==='gone') showFront=true;
+    ctx.scale(Math.max(0.08, Math.abs(sq)), 1);
+    ctx.shadowColor='rgba(0,0,0,.35)'; ctx.shadowBlur=10; ctx.shadowOffsetY=4;
+    rr(-CW/2,-CH/2,CW,CH,10);
+    if(showFront){
+      var g=ctx.createLinearGradient(0,-CH/2,0,CH/2); g.addColorStop(0,'#f4fbf2'); g.addColorStop(1,'#cdeeda');
+      ctx.fillStyle=g; ctx.fill(); ctx.shadowColor='transparent';
+      ctx.lineWidth=3; ctx.strokeStyle='#1d7a3a'; ctx.stroke();
+      ctx.fillStyle='#14532d'; ctx.textAlign='center';
+      ctx.font='800 34px system-ui'; ctx.fillText(c.n, 0, -18);
+      ctx.font='700 12.5px system-ui';
+      var pp=c.nm.split(' ');
+      ctx.fillText(pp[0], 0, 8);
+      if(pp.length>1) ctx.fillText(pp.slice(1).join(' '), 0, 24);
+      ctx.font='15px serif'; ctx.fillText('🦁', 0, 48);
+    } else {
+      ctx.fillStyle='#ffffff'; ctx.fill(); ctx.shadowColor='transparent';
+      ctx.lineWidth=3; ctx.strokeStyle='#14532d'; ctx.stroke();
+      if(crest.complete && crest.naturalWidth){ ctx.drawImage(crest, -30, -30, 60, 60); }
+      else { ctx.fillStyle='#14532d'; ctx.font='800 20px system-ui'; ctx.textAlign='center'; ctx.fillText('SCF',0,7); }
+    }
+    ctx.restore();
+  }
+  function drawHand(x,y,sc){
+    ctx.save(); ctx.translate(x,y); ctx.scale(sc,sc); ctx.rotate(-0.08);
+    ctx.shadowColor='rgba(0,0,0,.45)'; ctx.shadowBlur=16; ctx.shadowOffsetY=10;
+    ctx.font='150px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('🖐️', 0, 6);
+    ctx.restore();
+  }
+  function draw(){
+    ctx.save();
+    if(shake>0.3){ ctx.translate((Math.random()*2-1)*shake, (Math.random()*2-1)*shake); }
+    var g=ctx.createRadialGradient(CX,CY,60,CX,CY,430);
+    g.addColorStop(0,'#2f9e4f'); g.addColorStop(0.6,'#227a3c'); g.addColorStop(1,'#14532d');
+    ctx.fillStyle=g; ctx.fillRect(-20,-20,W+40,H+40);
+    ctx.strokeStyle='rgba(255,255,255,.20)'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(CX,CY,150,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(CX,CY,6,0,Math.PI*2); ctx.fillStyle='rgba(255,255,255,.25)'; ctx.fill();
+    if(crest.complete && crest.naturalWidth){ ctx.save(); ctx.globalAlpha=0.10; ctx.drawImage(crest, CX-95, CY-95, 190, 190); ctx.restore(); }
+    ctx.fillStyle='rgba(0,0,0,.22)'; rr(10,H-64,150,52,10); ctx.fill(); rr(W-160,H-64,150,52,10); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='700 12px system-ui'; ctx.textAlign='left';
+    var nm=names();
+    ctx.fillText(nm[0].substring(0,16), 20, H-42); ctx.textAlign='right'; ctx.fillText(nm[1].substring(0,16), W-20, H-42);
+    ctx.font='800 19px system-ui'; ctx.textAlign='left'; ctx.fillText(won[0]+' 🃏', 20, H-20);
+    ctx.textAlign='right'; ctx.fillText(won[1]+' 🃏', W-20, H-20);
+    var sorted=cards.slice().sort(function(a,b){ return (a.state==='stack'?a.depth:a.y)-(b.state==='stack'?b.depth:b.y); });
+    sorted.forEach(function(c){ if(c.state!=='gone') drawCard(c); });
+    parts.forEach(function(p){ ctx.globalAlpha=Math.max(0,p.life); ctx.fillStyle=p.col; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); });
+    ctx.globalAlpha=1;
+    if(started && !over && phase!=='collect'){ drawHand(aimX, slam.y, slam.s||0.72); }
+    if(charge>=0){
+      var bw=340, bx=(W-bw)/2, by=26;
+      ctx.fillStyle='rgba(0,0,0,.35)'; rr(bx-4,by-4,bw+8,26,9); ctx.fill();
+      var grd=ctx.createLinearGradient(bx,0,bx+bw,0);
+      grd.addColorStop(0,'#7fb069'); grd.addColorStop(0.62,'#2e9e4f'); grd.addColorStop(0.8,'#e0a100'); grd.addColorStop(1,'#e0a100');
+      ctx.fillStyle=grd; rr(bx,by,bw*Math.min(1,charge/100),18,6); ctx.fill();
+      ctx.fillStyle='#fff'; ctx.font='800 14px system-ui'; ctx.textAlign='center';
+      ctx.fillText('FORÇA '+Math.round(charge)+'%', CX, by+42);
+    } else if(started && phase==='aim' && !over){
+      ctx.fillStyle='rgba(255,255,255,.85)'; ctx.font='700 14.5px system-ui'; ctx.textAlign='center';
+      ctx.fillText((mode==='cpu'&&turn===0) ? 'É a tua vez — segura para carregar, larga para bater!' : 'Vez do '+names()[turn]+' — segura para carregar, larga para bater!', CX, 40);
+    }
+    ctx.restore();
+  }
+  function burst(x,y,power){
+    for(var i=0;i<26;i++){ var a=Math.random()*Math.PI*2, sp=60+Math.random()*power*2.4;
+      parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-70,r:2+Math.random()*3.4,life:1,col:Math.random()<0.5?'#ffffff':'#ffe9a8'}); }
+  }
+  function doSlam(power, ax){
+    phase='slam'; busy=true; charge=-1;
+    slam.state='drop'; slam.vy=0; aimX=ax;
+    setTimeout(function(){ impact(power, ax); }, 130);
+  }
+  function impact(power, ax){
+    shake=Math.min(16, 4+power*0.13); thump(power); burst(ax, CY, power);
+    var inStack=cards.filter(function(c){ return c.state==='stack'; });
+    var centerBonus=Math.max(0, 1-Math.abs(ax-CX)/190);
+    inStack.forEach(function(c, idx){
+      var depthFrac=c.depth/11;
+      var p=(0.10+0.72*(power/100))*(1.08-depthFrac*0.55)*(0.55+0.45*centerBonus);
+      if(power>=88 && idx>=inStack.length-3) p+=0.15;
+      c.faceUp=Math.random()<p;
+      var ang=Math.random()*Math.PI*2, dist=40+Math.random()*(60+power*1.5);
+      c.lx=CX+Math.cos(ang)*dist*1.25; c.ly=CY+Math.sin(ang)*dist*0.72+18;
+      c.lr=(Math.random()*70-35)*Math.PI/180;
+      c.dur=0.55+Math.random()*0.4; c.t=0;
+      var turns=2+Math.floor(Math.random()*3);
+      var targetPhase=turns*2*Math.PI + (c.faceUp?0:Math.PI);
+      c.ph0=c.ph; c.vph=(targetPhase-c.ph)/c.dur;
+      c.state='fly'; c.x0=c.x; c.y0=c.y; c.r0=c.rot;
+      c.peak=60+Math.random()*80+power*0.9;
+    });
+    slam.state='rise';
+    setTimeout(afterFlight, 1150);
+  }
+  function afterFlight(){
+    var flipped=cards.filter(function(c){ return (c.state==='fly'||c.state==='land') && c.faceUp; });
+    var rest=cards.filter(function(c){ return (c.state==='fly'||c.state==='land') && !c.faceUp; });
+    flipped.forEach(function(c){ c.state='collect'; c.t=0; c.dur=0.6; c.x0=c.x; c.y0=c.y; c.r0=c.rot; });
+    rest.forEach(function(c){ c.state='restack'; c.t=0; c.dur=0.55; c.x0=c.x; c.y0=c.y; c.r0=c.rot; });
+    if(flipped.length) flipSound();
+    if(flipped.length>=4) burst(CX, CY-40, 90);
+    setTimeout(function(){
+      won[turn]+=flipped.length;
+      flipped.forEach(function(c){ c.state='gone'; });
+      rest.forEach(function(c, i){ c.state='stack'; c.depth=i; c.x=CX+(i%3-1)*3; c.y=CY-i*3.2; c.rot=(Math.random()*6-3)*Math.PI/180; c.ph=Math.PI; });
+      render();
+      var nm=names();
+      var eu = (mode==='cpu'&&turn===0);
+      if(flipped.length) setMsg((flipped.length>=5?'BAFO MONSTRO! 🔥🔥 ':flipped.length>=3?'GRANDE BAFO! 🔥 ':'Boa! ')+(eu?'Viraste':nm[turn]+' virou')+' '+flipped.length+' cromo'+(flipped.length>1?'s':'')+'!');
+      else setMsg(eu?'Não viraste nenhum… 😅 o monte troça de ti.':nm[turn]+' não virou nenhum… 😅');
+      var left=cards.filter(function(c){ return c.state==='stack'; }).length;
+      if(!left){ endGame(); return; }
+      turn=1-turn; busy=false; phase='aim'; slam.state='hover'; slam.y=CY-200; slam.s=0.72;
+      render(); draw();
+      if(mode==='cpu' && turn===1 && !over){
+        busy=true; setMsg('Vez do computador… ele está a medir a pancada 🤖');
+        setTimeout(function(){ busy=false; doSlam(58+Math.random()*40, CX+(Math.random()*90-45)); }, 1200);
+      }
+    }, 800);
+  }
+  function endGame(){
+    over=true; phase='over';
+    var nm=names(), msg;
+    if(won[0]===won[1]) msg='Empate '+won[0]+'–'+won[1]+'! O monte não escolhe vencedores hoje. 🤝';
+    else {
+      var w=won[0]>won[1]?0:1;
+      msg=(mode==='cpu'&&w===0)?'🏆 Ganhaste '+won[0]+'–'+won[1]+'! Que rei do bafo! 👑':'🏆 '+nm[w]+' ganha '+won[w]+'–'+won[1-w]+'! '+((mode==='cpu'&&w===1)?'O computador manda cumprimentos… e os cromos. 🤖😏':'Que rei do bafo! 👑');
+    }
+    setMsg(msg);
+    document.getElementById('bagain').style.display='';
+    render(); draw();
+    if(mode==='cpu' && myId){
+      var pts = won[0] + (won[0]>won[1] ? 5 : 0);
+      submitScore(pts).then(function(res){
+        if(res.counted) setMsg(msg+' (+'+res.pts+' pontos na liga'+(res.left>0?' · ainda te restam '+res.left+' partidas a contar hoje':'')+')');
+        else if(res.capped) setMsg(msg+' (já tinhas feito as 5 partidas a contar de hoje — esta foi só pela glória 😄)');
+        loadRanking();
+      });
+    }
+  }
+  async function submitScore(pts){
+    var key='bafo_plays_'+myId; var today=dayKey(); var rec={d:today,n:0};
+    try{ var raw=localStorage.getItem(key); if(raw){ var p=JSON.parse(raw); if(p.d===today) rec=p; } }catch(e){}
+    if(rec.n>=5) return {counted:false, capped:true};
+    rec.n+=1; try{ localStorage.setItem(key, JSON.stringify(rec)); }catch(e){}
+    var mk=monthKey(); var cur=0, games=0;
+    try{
+      var r=await sb.from('scores').select('points,games').eq('family_id',myId).eq('month',mk).maybeSingle();
+      if(r.data){ cur=r.data.points||0; games=r.data.games||0; }
+      var up=await sb.from('scores').upsert({family_id:myId, month:mk, points:cur+pts, games:games+1, updated_at:new Date().toISOString()}, {onConflict:'family_id,month'});
+      if(up.error) return {counted:false};
+    }catch(e){ return {counted:false}; }
+    return {counted:true, pts:pts, left:5-rec.n};
+  }
+  function nameOf(id){ for(var i=0;i<families.length;i++){ if(families[i].id===id) return families[i].name; } return 'Família'; }
+  function renderRank(elId, rows){
+    var host=document.getElementById(elId); if(!host) return;
+    if(!rows.length){ host.innerHTML='<p class="sub">Ainda ninguém pontuou. Sê a primeira família! 🖐️</p>'; return; }
+    var medals=['🥇','🥈','🥉'];
+    host.innerHTML=rows.slice(0,10).map(function(x,i){
+      return '<div class="rankrow'+(x.family_id===myId?' me':'')+'"><span>'+(medals[i]||(i+1)+'.')+' '+nameOf(x.family_id)+'</span><span>'+x.points+' pts</span></div>';
+    }).join('');
+  }
+  async function loadRanking(){
+    document.getElementById('rankMonth').textContent=monthLabel();
+    try{
+      var r1=await sb.from('scores').select('family_id,points,games').eq('month',monthKey()).order('points',{ascending:false});
+      renderRank('rankList', r1.data||[]);
+      var mine=(r1.data||[]).filter(function(x){return x.family_id===myId;})[0];
+      document.getElementById('bpts').textContent = mine ? ('A tua família tem '+mine.points+' pontos este mês, em '+mine.games+' partidas a contar.') : 'Ainda não tens pontos este mês — joga a primeira partida!';
+      var r2=await sb.from('scores').select('family_id,points');
+      var tot={}; (r2.data||[]).forEach(function(x){ tot[x.family_id]=(tot[x.family_id]||0)+x.points; });
+      var arr=Object.keys(tot).map(function(k){ return {family_id:k, points:tot[k]}; }).sort(function(a,b){ return b.points-a.points; });
+      renderRank('rankSeason', arr);
+    }catch(e){}
+  }
+  function step(ts){
+    var dt=Math.min(0.05, lastTs?(ts-lastTs)/1000:0.016); lastTs=ts;
+    if(charge>=0){ charge+=chargeDir*dt*95; if(charge>=100){charge=100;chargeDir=-1;} if(charge<=0){charge=0;chargeDir=1;} }
+    if(slam.state==='hover' && phase==='aim'){ slam.y=CY-200+Math.sin(ts/420)*7; slam.s=0.72; }
+    if(slam.state==='drop'){ slam.y+=dt*1650; slam.s=Math.min(1.32,(slam.s||0.72)+dt*2.4); if(slam.y>=CY-30){ slam.y=CY-30; slam.state='hit'; } }
+    if(slam.state==='rise'){ slam.y-=dt*640; slam.s=Math.max(0.72,(slam.s||0.72)-dt*1.7); if(slam.y<=CY-200){ slam.y=CY-200; slam.state='hover'; } }
+    if(shake>0) shake=Math.max(0, shake-dt*26);
+    cards.forEach(function(c){
+      if(c.state==='fly'){
+        c.t+=dt; var k=Math.min(1, c.t/c.dur);
+        c.x=c.x0+(c.lx-c.x0)*k;
+        c.y=c.y0+(c.ly-c.y0)*k - Math.sin(k*Math.PI)*c.peak;
+        c.rot=c.r0+(c.lr-c.r0)*k;
+        c.ph=c.ph0+c.vph*c.t;
+        if(k>=1){ c.state='land'; c.ph=c.faceUp?0:Math.PI; }
+      } else if(c.state==='collect'){
+        c.t+=dt; var k2=Math.min(1, c.t/c.dur);
+        var tx=turn===0?85:W-85, ty=H-38;
+        c.x=c.x0+(tx-c.x0)*k2; c.y=c.y0+(ty-c.y0)*k2 - Math.sin(k2*Math.PI)*46;
+        c.rot=c.r0*(1-k2);
+      } else if(c.state==='restack'){
+        c.t+=dt; var k3=Math.min(1, c.t/c.dur);
+        c.x=c.x0+(CX-c.x0)*k3; c.y=c.y0+(CY-c.y0)*k3 - Math.sin(k3*Math.PI)*22;
+      }
+    });
+    parts.forEach(function(p){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=560*dt; p.life-=dt*1.5; });
+    parts=parts.filter(function(p){ return p.life>0; });
+    if(started) draw();
+    requestAnimationFrame(step);
+  }
+  function pos(e){ var r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height}; }
+  cv.addEventListener('pointerdown', function(e){
+    audio();
+    if(!started||busy||over||phase!=='aim') return;
+    if(mode==='cpu' && turn===1) return;
+    var p=pos(e); aimX=Math.max(90, Math.min(W-90, p.x));
+    charge=0; chargeDir=1;
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  cv.addEventListener('pointermove', function(e){
+    if(charge>=0){ var p=pos(e); aimX=Math.max(90, Math.min(W-90, p.x)); }
+  });
+  cv.addEventListener('pointerup', function(e){
+    if(charge<0) return;
+    var pwr=charge; charge=-1;
+    doSlam(Math.max(12,pwr), aimX);
+  });
+  cv.addEventListener('pointercancel', function(){ charge=-1; });
+  document.getElementById('bagain').addEventListener('click', newGame);
+  document.getElementById('bmCpu').addEventListener('click', function(){ mode="cpu"; newGame(); });
+  document.getElementById('bm2p').addEventListener('click', function(){ mode="2p"; newGame(); });
+  window.__bafoShow=function(){ if(!started) newGame(); else { render(); draw(); } loadRanking(); };
+  requestAnimationFrame(step);
+})();
 </script>
 </body>
 </html>
